@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "nipcbatt"
-version = "2.1.0"
+version = "2.2.0"
 license = "MIT"
 description = "Python PCB Assembly Test Toolkit"
 authors = ["NI <opensource@ni.com>"]
@@ -35,6 +35,12 @@ varname = "0.12.0"
 executing = "2.0.1"
 pandas = "2.2.2"
 matplotlib = "3.9.2"
+nipcbatt-analysis = { version = "1.0.3", source = "testpypi" }
+
+[[tool.poetry.source]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+priority = "explicit"
 
 [tool.poetry.group.dev.dependencies]
 setuptools = "*"
@@ -74,9 +80,6 @@ flake8 = ">=5.0.4"
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
-[tool.setuptools.package-data]
-"*" = [ "win_amd64/NI.*.dll",]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = "src"
@@ -84,9 +87,6 @@ pythonpath = "src"
 norecursedirs = [
     "tests/nipcbatt_tests/*"
 ]
-
-[tool.distutils.bdist_wheel]
-plat-name = "win_amd64"
 
 [tool.black]
 line-length = 100
