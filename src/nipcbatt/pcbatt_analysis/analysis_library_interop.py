@@ -5,6 +5,7 @@ import platform
 from ctypes import CDLL
 from pathlib import Path
 
+import nipcbatt_analysis
 from varname import nameof
 
 from nipcbatt.pcbatt_analysis._pcbatt_analysis_internal import _analysis_library_interop
@@ -38,14 +39,6 @@ def load_interop_api_library_entries() -> CDLL:
         PCBATTAnalysisLoadNativeLibraryFailedException:
         occurs when loading interop api entries fails for some reason.
     """  # noqa: D202, D205, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (283 > 100 characters) (auto-generated noqa)
-
-    try:
-        import nipcbatt_analysis
-    except ImportError as e:
-        raise PCBATTAnalysisLoadNativeLibraryFailedException(
-            message=f"{AnalysisLibraryExceptionMessage.NATIVE_LIBRARY_PACKAGE_IS_MISSING}: "
-            + "'nipcbatt-analysis'"
-        ) from e
 
     # The 'nipcbatt-analysis' package ships its DLLs in a platform folder next to its __init__.py
     native_libraries_dir = Path(nipcbatt_analysis.__file__).parent / (
