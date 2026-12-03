@@ -10,6 +10,7 @@ class AnalysisLibraryExceptionMessage:
     NATIVE_LIBRARY_LOAD_FAILED = "Failed to load native library"
     NATIVE_LIBRARY_FUNCTION_CALL_FAILED = "Failed to call function of native library"
     NATIVE_LIBRARY_IS_MISSING = "Native libray element is missing"
+    NATIVE_LIBRARY_PACKAGE_IS_MISSING = "Required native library package is not installed"
     NATIVE_INTEROP_IS_NOT_SUPPORTED_ON_CURRENT_PLATFORM = (
         "Native interop is not supported for current platform"
     )
