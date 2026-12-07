@@ -3,10 +3,14 @@ name: CI
 on:
   workflow_call:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - dev
+      - 'releases/**'
 
 permissions:
   contents: read
-  security-events: read
 
 env:
   POETRY_VERSION: 1.8.4
@@ -29,6 +33,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -91,7 +97,25 @@ jobs:
             dist
             !dist/**/*.md
 
+  require-protected-branch:
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' ||
+       startsWith(github.ref, 'refs/heads/releases/')) &&
+      !github.ref_protected
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require branch protection
+        run: |
+          echo "::error::Self-hosted tests require branch protection or a ruleset on this branch."
+          exit 1
+
   unit-tests:
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' ||
+       startsWith(github.ref, 'refs/heads/releases/')) &&
+      github.ref_protected
     runs-on: [windows, shared, nipcbatt]
 
     strategy:
@@ -102,6 +126,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5

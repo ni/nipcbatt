@@ -4,6 +4,8 @@ on:
   release:
     types: [released]
 
+permissions:
+  contents: read
 
 env:
       PYTHON_VERSION: '3.10'
@@ -63,8 +65,10 @@ jobs:
 
       - name: Build Python package and publish to PyPI
         if: ${{ github.event.release.target_commitish == 'main' }}
+        env:
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: |
-          poetry publish --build --username __token__ --password ${{ secrets.PYPI_TOKEN}}
+          poetry publish --build --username __token__ --password "$env:PYPI_TOKEN"
 
 # Uncomment this part to merge the release branch into main automatically
       # - name: Commit files
