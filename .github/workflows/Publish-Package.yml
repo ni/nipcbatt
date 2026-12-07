@@ -4,6 +4,8 @@ on:
   release:
     types: [released]
 
+permissions:
+  contents: read
 
 env:
       PYTHON_VERSION: '3.10'
