@@ -15,13 +15,6 @@ from nipcbatt.pcbatt_library.common.common_data_types import (
     DynamicDigitalPatternTimingParameters,
 )
 
-# from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-#    _MockInterpreter,
-# )
-# from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-#    _replace_daqmx,
-# )
-
 
 class TestDynamicDigitalPatternMeasurement(unittest.TestCase):
     """Defines a test fixture that ensures the class'DynamicDigitalPatternMeasurement' is correct
@@ -46,7 +39,6 @@ class TestDynamicDigitalPatternMeasurement(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        # _replace_daqmx(_MockInterpreter)
 
     @classmethod
     def tearDownClass(cls):

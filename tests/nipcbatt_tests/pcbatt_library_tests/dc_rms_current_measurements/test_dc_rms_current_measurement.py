@@ -35,7 +35,6 @@ class TestDcRmsCurrentMeasurement(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx(_InterpreterDcRmsCurrentMeasurement)
 
         # active debug traces of native dll
         analysis_library_info.enable_traces(True)

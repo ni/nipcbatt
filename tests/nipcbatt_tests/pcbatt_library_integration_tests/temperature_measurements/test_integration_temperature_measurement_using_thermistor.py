@@ -9,25 +9,20 @@ import nidaqmx.constants
 from varname import nameof
 
 import nipcbatt
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-    _InterpreterDcRmsVoltageMeasurement,
-)
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx_if_not_installed,
-)
+from nipcbatt.pcbatt_library import daq
 
-TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_BETA_COEFFICIENT = nipcbatt.TemperatureThermistorRangeAndTerminalParameters(
+TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_BETA_COEFFICIENT = daq.TemperatureThermistorRangeAndTerminalParameters(
     terminal_configuration=nidaqmx.constants.TerminalConfiguration.RSE,
     temperature_minimum_value_celsius_degrees=0.0,
     temperature_maximum_value_celsius_degrees=100.0,
     voltage_excitation_value_volts=6.0,
     thermistor_resistor_ohms=9980,
     steinhart_hart_equation_option=(
-        nipcbatt.SteinhartHartEquationOption.USE_COEFFICIENT_BETA_AND_SENSOR_RESISTANCE
+        daq.SteinhartHartEquationOption.USE_COEFFICIENT_BETA_AND_SENSOR_RESISTANCE
     ),
-    coefficients_steinhart_hart_parameters=nipcbatt.DEFAULT_COEFFICIENTS_STEINHART_HART_PARAMETERS,
+    coefficients_steinhart_hart_parameters=daq.DEFAULT_COEFFICIENTS_STEINHART_HART_PARAMETERS,
     beta_coefficient_and_sensor_resistance_parameters=(
-        nipcbatt.BetaCoefficientAndSensorResistanceParameters(
+        daq.BetaCoefficientAndSensorResistanceParameters(
             coefficient_steinhart_hart_beta_kelvins=3720.0,
             sensor_resistance_ohms=10000.0,
         )
@@ -35,22 +30,22 @@ TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_BETA_COEFFICIENT = nip
 )
 
 TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_COEFFICIENTS = (
-    nipcbatt.TemperatureThermistorRangeAndTerminalParameters(
+    daq.TemperatureThermistorRangeAndTerminalParameters(
         terminal_configuration=nidaqmx.constants.TerminalConfiguration.RSE,
         temperature_minimum_value_celsius_degrees=0.0,
         temperature_maximum_value_celsius_degrees=100.0,
         voltage_excitation_value_volts=6.0,
         thermistor_resistor_ohms=9980,
         steinhart_hart_equation_option=(
-            nipcbatt.SteinhartHartEquationOption.USE_STEINHART_HART_COEFFICIENTS
+            daq.SteinhartHartEquationOption.USE_STEINHART_HART_COEFFICIENTS
         ),
-        coefficients_steinhart_hart_parameters=nipcbatt.CoefficientsSteinhartHartParameters(
+        coefficients_steinhart_hart_parameters=daq.CoefficientsSteinhartHartParameters(
             coefficient_steinhart_hart_a=0.001295361,
             coefficient_steinhart_hart_b=0.0002343159,
             coefficient_steinhart_hart_c=1.018703e-7,
         ),
         beta_coefficient_and_sensor_resistance_parameters=(
-            nipcbatt.DEFAULT_BETA_OEFFICIENT_AND_SENSOR_RESISTANCE_PARAMETERS
+            daq.DEFAULT_BETA_OEFFICIENT_AND_SENSOR_RESISTANCE_PARAMETERS
         ),
     )
 )
@@ -79,7 +74,6 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        _replace_daqmx_if_not_installed(_InterpreterDcRmsVoltageMeasurement)
 
     @classmethod
     def tearDownClass(cls):
@@ -90,22 +84,22 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
         nipcbatt.pcbatt_library.temperature_measurements.temperature_measurement_using_thermistor.TemperatureMeasurementUsingThermistor
         with MeasurementExecutionType.CONFIGURE_ONLY"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (425 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+        with daq.TemperatureMeasurementUsingThermistor() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3"
             )
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -121,20 +115,20 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
         nipcbatt.pcbatt_library.temperature_measurements.temperature_measurement_using_thermistor.TemperatureMeasurementUsingThermistor
         with MeasurementExecutionType.CONFIGURE_AND_MEASURE"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (432 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+        with daq.TemperatureMeasurementUsingThermistor() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3"
             )
 
             print(
-                f"parameters = {nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_MEASUREMENT_CONFIGURATION}"
+                f"parameters = {daq.DEFAULT_TEMPERATURE_THERMISTOR_MEASUREMENT_CONFIGURATION}"
             )
             results = measurement.configure_and_measure(
-                configuration=nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_MEASUREMENT_CONFIGURATION
+                configuration=daq.DEFAULT_TEMPERATURE_THERMISTOR_MEASUREMENT_CONFIGURATION
             )
 
             print(f"results = {results}")
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_time_domain_measurement_configure_only_and_measure_only(
         self,
@@ -144,22 +138,22 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
         with MeasurementExecutionType.CONFIGURE_ONLY
         and MeasurementExecutionType.MEASURE_ONLY"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (422 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+        with daq.TemperatureMeasurementUsingThermistor() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3"
             )
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -170,17 +164,17 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             )
             self.assertIs(None, results)
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
 
@@ -189,7 +183,7 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             print(
                 f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
             )
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_time_domain_measurement_configure_only_and_measure_only_with_beta_coefficient(
         self,
@@ -199,22 +193,22 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
         with MeasurementExecutionType.CONFIGURE_ONLY
         and MeasurementExecutionType.MEASURE_ONLY"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (422 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+        with daq.TemperatureMeasurementUsingThermistor() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3"
             )
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
                     TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_BETA_COEFFICIENT
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -225,17 +219,17 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             )
             self.assertIs(None, results)
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
                     TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_BETA_COEFFICIENT
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
 
@@ -244,7 +238,7 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             print(
                 f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
             )
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_time_domain_measurement_configure_only_and_measure_only_with_coefficients(
         self,
@@ -254,22 +248,22 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
         with MeasurementExecutionType.CONFIGURE_ONLY
         and MeasurementExecutionType.MEASURE_ONLY"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (422 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+        with daq.TemperatureMeasurementUsingThermistor() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3"
             )
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
                     TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_COEFFICIENTS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -280,17 +274,17 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             )
             self.assertIs(None, results)
 
-            configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+            configuration = daq.TemperatureThermistorMeasurementConfiguration(
                 global_channel_parameters=(
                     TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS_WITH_COEFFICIENTS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
 
@@ -299,7 +293,7 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             print(
                 f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
             )
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_time_domain_measurement_configure_only_and_measure_only_in_loop(
         self,
@@ -316,20 +310,20 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
             + " NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai15",
         ]
         for channel_expression in channel_expressions:
-            with nipcbatt.TemperatureMeasurementUsingThermistor() as measurement:
+            with daq.TemperatureMeasurementUsingThermistor() as measurement:
                 measurement.initialize(channel_expression=channel_expression)
 
-                configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+                configuration = daq.TemperatureThermistorMeasurementConfiguration(
                     global_channel_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
                     ),
                     specific_channels_parameters=[],
                     measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                     sample_clock_timing_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                     ),
                     digital_start_trigger_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                     ),
                 )
                 print(f"parameters = {configuration}")
@@ -340,17 +334,17 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
                 )
                 self.assertIs(None, results)
 
-                configuration = nipcbatt.TemperatureThermistorMeasurementConfiguration(
+                configuration = daq.TemperatureThermistorMeasurementConfiguration(
                     global_channel_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_THERMISTOR_RANGE_AND_TERMINAL_PARAMETERS
                     ),
                     specific_channels_parameters=[],
                     measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                     sample_clock_timing_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                     ),
                     digital_start_trigger_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                     ),
                 )
 
@@ -359,7 +353,7 @@ class TestIntegrationTemperatureMeasurementUsingRtd(unittest.TestCase):
                 print(
                     f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
                 )
-                self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+                self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
 
 if __name__ == "__main__":

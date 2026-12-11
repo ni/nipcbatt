@@ -1,5 +1,6 @@
 """This module provide test of integration of StaticDigitalPathGeneration"""
 
+import contextlib
 import importlib.metadata
 import logging
 import sys
@@ -42,7 +43,7 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
     def test_static_digital_path_initialize_generate_close(self):
         
         """Checks happy path -- initialize/close are called without incident"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -66,13 +67,10 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         ts_settings = switch.StaticDigitalPathGenerationTerminalAndStateSettings(channel_params, state)
         configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
         status = generation.configure_and_generate(configuration)
-        generation.close()
-
-        return status.path_status
     
     def test_bank1_ch20_to_com1_connect_disconnect(self):
         """Bank 1 happy path: ch20 <-> com1 connect, then disconnect."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -97,12 +95,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
         status = generation.configure_and_generate(configuration)
 
-        generation.close()
-        return status.path_status
-    
     def test_reject_channel_to_channel(self):
         """Mux cannot short two inputs: ch0 <-> ch1 should result in PATH_UNSUPPORTED."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -121,11 +116,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         
         self.assertEqual(status.path_status.name, 'PATH_UNSUPPORTED')
 
-        generation.close()
-
     def test_reject_cross_bank_common_mismatch(self):
         """Channel must route to its bank common: ch3 <-> com1 should be unsupported."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -145,15 +138,13 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         
         self.assertEqual(status.path_status.name, 'PATH_UNSUPPORTED')
 
-        generation.close()
-
     def test_topology_change_requires_reset_then_succeeds(self):
         """
         If the device is on a different topology, reset_device=False should fail.
         Then reset_device=True should succeed. If already matching, skip the first part.
         """
         # Attempt without reset; if it succeeds, device is already on the requested topology.
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -172,14 +163,13 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
             generation.configure_and_generate(configuration)
         except niswitch_errors.DriverError:
             # Expected when current topology differs.
-            generation.close()
+            pass
         else:
             # Already matching topology; skip the "requires reset" assertion.
-            generation.close()
             self.skipTest("Device already on requested topology; reset not required in this environment.")
 
         # Now with reset=True it should succeed deterministically.
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
         generation.initialize(resource_name, topology, reset_device=True, simulate=True)
         status = generation.configure_and_generate(configuration)
 
@@ -189,12 +179,10 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         ts_settings = switch.StaticDigitalPathGenerationTerminalAndStateSettings(channel_params, state)
         configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
         status = generation.configure_and_generate(configuration)
-        generation.close()
-        return status.path_status
 
     def test_idempotent_connect_disconnect(self):
         """Calling connect/disconnect for the same pair repeatedly should be harmless."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -232,13 +220,10 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
         status = generation.configure_and_generate(configuration)
 
-        generation.close()
-        return status.path_status
-    
     
     def test_multiple_sequential_routes_single_session(self):
         """Connect/disconnect several valid pairs sequentially in one session."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -261,13 +246,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
             configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
             status = generation.configure_and_generate(configuration)
 
-        generation.close()
-        return status.path_status
-    
-
     def test_zero_debounce_is_accepted(self):
         """Zero debounce should be accepted (as 'no wait' or driver default)."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -289,13 +270,11 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         state = switch.StaticDigitalPathGenerationStateParameters(connect)
         ts_settings = switch.StaticDigitalPathGenerationTerminalAndStateSettings(channel_params, state)
         configuration = switch.StaticDigitalPathGenerationConfiguration(ts_settings, timing_settings)
-        generation.close()
+        status = generation.configure_and_generate(configuration)
 
-        return status.path_status
-    
     def test_disconnect_without_prior_connect(self):
         """Disconnecting a non-existent path throw an error."""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -315,13 +294,14 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
             generation.configure_and_generate(configuration)
         except niswitch_errors.DriverError:
             # Expected when current topology differs.
-            generation.close()
+            pass
 
-        return 
-    
     def test_error_on_repeated_close(self):
         """Calling close twice without initialize should throw an error."""
         generation = switch.StaticDigitalPathGeneration()
+        # Second close in the test leaves the session dead, so release it explicitly
+        # to avoid a __del__ warning.
+        self.addCleanup(self._release_switch_instrument, generation)
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -344,11 +324,14 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         with self.assertRaises(niswitch_errors.DriverError):
             generation.close()
 
-        return
+    @staticmethod
+    def _release_switch_instrument(generation):
+        with contextlib.suppress(niswitch_errors.DriverError):
+            generation._close()
     
     def test_sdpg_case1(self):
         """Executes the first test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -384,11 +367,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         path_status3 = generation.configure_and_generate(configuration3)
         self.assertEqual(path_status3.path_status.name, 'PATH_EXISTS')
 
-        generation.close()
-
     def test_sdpg_case2(self):
         """Executes the second test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -424,12 +405,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         path_status3 = generation.configure_and_generate(configuration3)
         self.assertEqual(path_status3.path_status.name, 'RESOURCE_IN_USE')
 
-        generation.close()
-
-    
     def test_sdpg_case3(self):
         """Executes the third test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -466,12 +444,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         path_status3 = generation.configure_and_generate(configuration3)
         self.assertEqual(path_status3.path_status.name, 'RESOURCE_IN_USE')
 
-        generation.close()
-
-
     def test_sdpg_case4(self):
         """Executes the fourth test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -508,13 +483,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         path_status3 = generation.configure_and_generate(configuration3)
         self.assertEqual(path_status3.path_status.name, 'RESOURCE_IN_USE')
 
-        generation.close()
-
-
-    
     def test_sdpg_case5(self):
         """Executes the fifth test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -551,12 +522,9 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
         path_status3 = generation.configure_and_generate(configuration3)
         self.assertEqual(path_status3.path_status.name, 'PATH_EXISTS')
 
-        generation.close()
-
-
     def test_sdpg_case6(self):
         """Executes the sixth test defined in the SDPG Cases Individual Test Plan"""
-        generation = switch.StaticDigitalPathGeneration()
+        generation = self.enterContext(switch.StaticDigitalPathGeneration())
 
         resource_name = "Sim_MUX"
         topology = "2527/2-Wire Dual 16x1 Mux"
@@ -600,5 +568,3 @@ class TestIntegrationStaticDigitalPathGeneration(unittest.TestCase):
             path_status3 = generation.configure_and_generate(configuration3)
 
         self.assertEqual(error.exception.code, -1074135008)
-
-        generation.close()
