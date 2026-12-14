@@ -1,6 +1,11 @@
 name: CI
 
 on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'releases/**'
   workflow_call:
   workflow_dispatch:
 
