@@ -10,13 +10,6 @@ from varname import nameof
 import nipcbatt
 from nipcbatt import daq
 
-'''from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-    _MockInterpreter,
-)
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx,
-)'''
-
 
 class TestIntegrationSignalVoltageGeneration(unittest.TestCase):
     """Defines a test fixture that checks the integration of
@@ -40,8 +33,7 @@ class TestIntegrationSignalVoltageGeneration(unittest.TestCase):
         logging.debug("python path = %s", sys.executable)
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
-        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx(_MockInterpreter)
+        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
 
     @classmethod
     def tearDownClass(cls):
@@ -102,21 +94,19 @@ class TestIntegrationSignalVoltageGeneration(unittest.TestCase):
         test_parameter_list.append((generation_channel_parameters_1, sine_wave_parameters_1))
         test_parameter_list.append((generation_channel_parameters_2, sine_wave_parameters_2))
 
-        generation = daq.SignalVoltageGeneration()
-        generation.initialize(
-            channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod3/ao0:1"
-        )
-
         for generation_parameters, sine_wave_parameters in test_parameter_list:
-            generation.configure_all_channels(parameters=generation_parameters)
-            generation.configure_timing(
-                parameters=daq.DEFAULT_SIGNAL_VOLTAGE_GENERATION_TIMING_PARAMETERS
-            )
-            generation.generate_voltage_sine_waveform(
-                signal_parameters=sine_wave_parameters,
-                timing_parameters=daq.DEFAULT_SIGNAL_VOLTAGE_GENERATION_TIMING_PARAMETERS,
-            )
-        generation.close()
+            with daq.SignalVoltageGeneration() as generation:
+                generation.initialize(
+                    channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod3/ao0:1"
+                )
+                generation.configure_all_channels(parameters=generation_parameters)
+                generation.configure_timing(
+                    parameters=daq.DEFAULT_SIGNAL_VOLTAGE_GENERATION_TIMING_PARAMETERS
+                )
+                generation.generate_voltage_sine_waveform(
+                    signal_parameters=sine_wave_parameters,
+                    timing_parameters=daq.DEFAULT_SIGNAL_VOLTAGE_GENERATION_TIMING_PARAMETERS,
+                )
 
     def test_signal_voltage_generation_for_configure_and_generate_sine_wave(self):
         """Checks if class `SignalVoltageGeneration' can configure and generate sine wave."""  # noqa: D202, W505 - No blank lines allowed after function docstring (auto-generated noqa), doc line too long (179 > 100 characters) (auto-generated noqa)
@@ -172,7 +162,7 @@ class TestIntegrationSignalVoltageGeneration(unittest.TestCase):
         )
         generation.configure_trigger(parameters=daq.DEFAULT_DIGITAL_START_TRIGGER_PARAMETERS)
         generation.route_sample_clock_signal_to_terminal(
-            terminal_name="/NI_PCBA_Measurement_Simulated_TestScale_TS1Mod1/PFI0"
+            terminal_name="/NI_PCBA_Measurement_Simulated_TestScale_TS1Mod3/PFI0"
         )
         generation.generate_voltage_multi_tones_waveform(
             signal_parameters=daq.DEFAULT_MULTI_TONE_GENERATION_PARAMETERS,
@@ -195,7 +185,7 @@ class TestIntegrationSignalVoltageGeneration(unittest.TestCase):
             parameters=daq.DEFAULT_SIGNAL_VOLTAGE_GENERATION_TIMING_PARAMETERS
         )
         generation.route_start_trigger_signal_to_terminal(
-            terminal_name="/NI_PCBA_Measurement_Simulated_TestScale_TS1Mod1/PFI0"
+            terminal_name="/NI_PCBA_Measurement_Simulated_TestScale_TS1Mod3/PFI0"
         )
         generation.configure_trigger(parameters=daq.DEFAULT_DIGITAL_START_TRIGGER_PARAMETERS)
         generation.generate_voltage_square_waveform(

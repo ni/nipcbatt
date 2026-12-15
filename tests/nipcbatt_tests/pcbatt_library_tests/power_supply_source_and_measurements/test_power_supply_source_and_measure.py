@@ -9,12 +9,6 @@ import numpy as np
 from varname import nameof
 
 import nipcbatt
-from nipcbatt.pcbatt_library_core.daq._mock_daqmx._mock_daqmx_interpreters import (
-    _InterpreterPowerSupplySourceAndMeasure,
-)
-from nipcbatt.pcbatt_library_core.daq._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx,
-)
 
 
 class TestPowerSupplySourceAndMeasure(unittest.TestCase):
@@ -40,7 +34,6 @@ class TestPowerSupplySourceAndMeasure(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        _replace_daqmx(_InterpreterPowerSupplySourceAndMeasure)
 
     @classmethod
     def tearDownClass(cls):
@@ -50,7 +43,9 @@ class TestPowerSupplySourceAndMeasure(unittest.TestCase):
         """Checks if class PowerSupplySourceAndMeasure is ready to use"""  # noqa: D415, W505 - First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (184 > 100 characters) (auto-generated noqa)
         measurement = nipcbatt.daq.PowerSupplySourceAndMeasure()
 
-        measurement.initialize(power_channel_name="Sim_PXIeDAQ/power")
+        measurement.initialize(
+            power_channel_name="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod5/power"
+        )
 
         measurement.configure_and_measure(
             configuration=nipcbatt.daq.DEFAULT_POWER_SUPPLY_SOURCE_AND_MEASURE_CONFIGURATION

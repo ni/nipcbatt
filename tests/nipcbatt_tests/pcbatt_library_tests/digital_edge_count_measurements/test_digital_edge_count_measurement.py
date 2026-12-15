@@ -5,6 +5,7 @@ import importlib.metadata
 import logging
 import sys
 import unittest
+from unittest import mock
 
 import nidaqmx
 import nidaqmx.constants
@@ -31,13 +32,6 @@ from nipcbatt.pcbatt_library.daq.digital_edge_count_measurements.digital_edge_co
     DigitalEdgeCountMeasurementUsingSoftwareTimer,
 )
 
-# from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-#    _MockInterpreter,
-# )
-# from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-#    _replace_daqmx,
-# )
-
 
 class TestDigitalEdgeCountMeasurement(unittest.TestCase):
     """Defines a test fixture that ensures the class'DigitalEdgeCountMeasurementUsingHardwareTimer'  or
@@ -48,7 +42,14 @@ class TestDigitalEdgeCountMeasurement(unittest.TestCase):
     """  # noqa: W505, D205, D415 - doc line too long (103 > 100 characters) (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa)
 
     def setUp(self):
-        pass
+        # The hardware timer keeps its tasks as class attributes shared by every test, so each
+        # test gets fresh ones that are closed afterwards.
+        for task_name in ("counter_task", "timer_task"):
+            task = nidaqmx.Task()
+            self.enterContext(
+                mock.patch.object(DigitalEdgeCountMeasurementUsingHardwareTimer, task_name, task)
+            )
+            self.addCleanup(task.close)
 
     def tearDown(self):
         pass
@@ -62,7 +63,6 @@ class TestDigitalEdgeCountMeasurement(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        # _replace_daqmx(_MockInterpreter)
 
     @classmethod
     def tearDownClass(cls):

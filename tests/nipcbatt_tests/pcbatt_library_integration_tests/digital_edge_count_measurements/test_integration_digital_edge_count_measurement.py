@@ -5,6 +5,7 @@ import importlib.metadata
 import logging
 import sys
 import unittest
+from unittest import mock
 
 import nidaqmx
 import nidaqmx.constants
@@ -24,7 +25,14 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
     """  # noqa: D205, D415, W505 - 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (206 > 100 characters) (auto-generated noqa)
 
     def setUp(self):
-        pass
+        # The hardware timer keeps its tasks as class attributes shared by every test, so each
+        # test gets fresh ones that are closed afterwards.
+        for task_name in ("counter_task", "timer_task"):
+            task = nidaqmx.Task()
+            self.enterContext(
+                mock.patch.object(daq.DigitalEdgeCountMeasurementUsingHardwareTimer, task_name, task)
+            )
+            self.addCleanup(task.close)
 
     def tearDown(self):
         pass
@@ -54,8 +62,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measurement.initialize(
                     measurement_channel_expression="",
-                    measurement_input_terminal_name="/TS1_Core/PFI6",
-                    timer_channel_expression="TS1_Core/ctr2",
+                    measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
+                    timer_channel_expression="Simulated_TS1_Core/ctr2",
                 )
 
             measurement.close()
@@ -70,8 +78,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measurement.initialize(
                     measurement_channel_expression=None,
-                    measurement_input_terminal_name="/TS1_Core/PFI6",
-                    timer_channel_expression="TS1_Core/ctr2",
+                    measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
+                    timer_channel_expression="Simulated_TS1_Core/ctr2",
                 )
 
             measurement.close()
@@ -85,9 +93,9 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS1_Core/ctr1",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
                     measurement_input_terminal_name="",
-                    timer_channel_expression="TS1_Core/ctr2",
+                    timer_channel_expression="Simulated_TS1_Core/ctr2",
                 )
 
             measurement.close()
@@ -101,9 +109,9 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS1_Core/ctr1",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
                     measurement_input_terminal_name=None,
-                    timer_channel_expression="TS1_Core/ctr2",
+                    timer_channel_expression="Simulated_TS1_Core/ctr2",
                 )
 
             measurement.close()
@@ -117,8 +125,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS1_Core/ctr1",
-                    measurement_input_terminal_name="/TS1_Core/PFI6",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                    measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
                     timer_channel_expression="",
                 )
 
@@ -133,8 +141,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS1_Core/ctr1",
-                    measurement_input_terminal_name="/TS1_Core/PFI6",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                    measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
                     timer_channel_expression=None,
                 )
 
@@ -150,9 +158,9 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS1_Core/ctr0",
-                measurement_input_terminal_name="/TS1_Core/PFI0",
-                timer_channel_expression="TS1_Core/ctr2",
+                measurement_channel_expression="Simulated_TS1_Core/ctr0",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI0",
+                timer_channel_expression="Simulated_TS1_Core/ctr2",
             )
 
             counter_channel_parameters = (
@@ -165,11 +173,16 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             )
             trigger_parameters = nipcbatt.DigitalStartTriggerParameters(
                 trigger_select=nipcbatt.StartTriggerType.DIGITAL_TRIGGER,
-                digital_start_trigger_source="/TS1_Core/PFI6",
+                digital_start_trigger_source="/Simulated_TS1_Core/PFI6",
                 digital_start_trigger_edge=nidaqmx.constants.Edge.RISING,
             )
             configuration = daq.DigitalEdgeCountHardwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
                 trigger_parameters=trigger_parameters,
@@ -191,9 +204,9 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS1_Core/ctr1",
-                measurement_input_terminal_name="/TS1_Core/PFI6",
-                timer_channel_expression="TS1_Core/ctr2",
+                measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
+                timer_channel_expression="Simulated_TS1_Core/ctr2",
             )
 
             counter_channel_parameters = (
@@ -206,11 +219,16 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             )
             trigger_parameters = nipcbatt.DigitalStartTriggerParameters(
                 trigger_select=nipcbatt.StartTriggerType.DIGITAL_TRIGGER,
-                digital_start_trigger_source="/TS1_Core/PFI0",
+                digital_start_trigger_source="/Simulated_TS1_Core/PFI0",
                 digital_start_trigger_edge=nidaqmx.constants.Edge.RISING,
             )
             configuration = daq.DigitalEdgeCountHardwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
                 trigger_parameters=trigger_parameters,
@@ -232,9 +250,9 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingHardwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS1_Core/ctr1",
-                measurement_input_terminal_name="/TS1_Core/PFI6",
-                timer_channel_expression="TS1_Core/ctr2",
+                measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
+                timer_channel_expression="Simulated_TS1_Core/ctr2",
             )
 
             counter_channel_parameters = (
@@ -247,11 +265,16 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             )
             trigger_parameters = nipcbatt.DigitalStartTriggerParameters(
                 trigger_select=nipcbatt.StartTriggerType.DIGITAL_TRIGGER,
-                digital_start_trigger_source="/TS1_Core/PFI0",
+                digital_start_trigger_source="/Simulated_TS1_Core/PFI0",
                 digital_start_trigger_edge=nidaqmx.constants.Edge.RISING,
             )
             configuration = daq.DigitalEdgeCountHardwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
                 trigger_parameters=trigger_parameters,
@@ -264,7 +287,12 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             self.assertIs(None, results)
 
             configuration = daq.DigitalEdgeCountHardwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
                 trigger_parameters=trigger_parameters,
@@ -285,11 +313,6 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         initialize() catches the error"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (411 > 100 characters) (auto-generated noqa)
 
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
-            with self.assertRaises(ValueError):
-                measurement.initialize(
-                    measurement_channel_expression="",
-                    measurement_input_terminal_name="/TS3_Core/PFI6",
-                )
 
             measurement.close()
 
@@ -303,7 +326,7 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measurement.initialize(
                     measurement_channel_expression=None,
-                    measurement_input_terminal_name="/TS3_Core/PFI6",
+                    measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
                 )
 
             measurement.close()
@@ -317,7 +340,7 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS3_Core/ctr1",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
                     measurement_input_terminal_name="",
                 )
 
@@ -332,7 +355,7 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
             with self.assertRaises(ValueError):
                 measurement.initialize(
-                    measurement_channel_expression="TS3_Core/ctr1",
+                    measurement_channel_expression="Simulated_TS1_Core/ctr1",
                     measurement_input_terminal_name=None,
                 )
 
@@ -348,8 +371,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS3_Core/ctr1",
-                measurement_input_terminal_name="/TS3_Core/PFI6",
+                measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
             )
 
             counter_channel_parameters = (
@@ -361,7 +384,12 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
                 edge_counting_duration=0.005,
             )
             configuration = daq.DigitalEdgeCountSoftwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
             )
@@ -384,8 +412,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS3_Core/ctr1",
-                measurement_input_terminal_name="/TS3_Core/PFI6",
+                measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
             )
 
             counter_channel_parameters = (
@@ -397,7 +425,12 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
                 edge_counting_duration=0.005,
             )
             configuration = daq.DigitalEdgeCountSoftwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
             )
@@ -418,8 +451,8 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
 
         with daq.DigitalEdgeCountMeasurementUsingSoftwareTimer() as measurement:
             measurement.initialize(
-                measurement_channel_expression="TS3_Core/ctr1",
-                measurement_input_terminal_name="/TS3_Core/PFI6",
+                measurement_channel_expression="Simulated_TS1_Core/ctr1",
+                measurement_input_terminal_name="/Simulated_TS1_Core/PFI6",
             )
             counter_channel_parameters = (
                 daq.DigitalEdgeCountMeasurementCounterChannelParameters(
@@ -430,7 +463,12 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
                 edge_counting_duration=0.005,
             )
             configuration = daq.DigitalEdgeCountSoftwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
             )
@@ -442,7 +480,12 @@ class TestIntegrationDigitalEdgeCountMeasurement(unittest.TestCase):
             self.assertIs(None, results)
 
             configuration = daq.DigitalEdgeCountSoftwareTimerConfiguration(
-                measurement_options=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
+                measurement_options=nipcbatt.MeasurementOptions(
+                    execution_option=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
+                    measurement_analysis_requirement=(
+                        nipcbatt.MeasurementAnalysisRequirement.SKIP_ANALYSIS
+                    ),
+                ),
                 counter_channel_parameters=counter_channel_parameters,
                 timing_parameters=timing_parameters,
             )

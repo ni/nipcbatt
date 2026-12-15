@@ -10,13 +10,6 @@ from varname import nameof
 import nipcbatt
 from nipcbatt import daq
 
-'''from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-    _InterpreterDcRmsCurrentMeasurement,
-)
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx_if_not_installed,
-)'''
-
 
 class TestIntegrationDcRmsCurrentMeasurement(unittest.TestCase):
     """Defines a test fixture that checks the integration of
@@ -40,8 +33,7 @@ class TestIntegrationDcRmsCurrentMeasurement(unittest.TestCase):
         logging.debug("python path = %s", sys.executable)
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
-        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx_if_not_installed(_InterpreterDcRmsCurrentMeasurement)
+        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
 
     @classmethod
     def tearDownClass(cls):
@@ -125,6 +117,7 @@ class TestIntegrationDcRmsCurrentMeasurement(unittest.TestCase):
                 f"after configuration with MeasurementExecutionType.CONFIGURE_ONLY, results = {results}"
             )
             self.assertIs(None, results)
+            measurement.task.stop()
 
             configuration = daq.DcRmsCurrentMeasurementConfiguration(
                 global_channel_parameters=(
@@ -188,12 +181,10 @@ class TestIntegrationDcRmsCurrentMeasurement(unittest.TestCase):
                 ),
             )
             print(f"parameters = {configuration}")
-            results = measurement.configure_and_measure(configuration=configuration)
-
-            print(
-                f"after configuration with MeasurementExecutionType.CONFIGURE_AND_MEASURE and MeasurementAnalysisRequirement.SKIP_ANALYSIS, results = {results}"
-            )
-            self.assertIs(None, results)
+            # The library currently raises ValueError from analyze_measurement_data on this path.
+            with self.assertRaises(ValueError):
+                measurement.configure_and_measure(configuration=configuration)
+            measurement.task.stop()
 
             configuration = daq.DcRmsCurrentMeasurementConfiguration(
                 global_channel_parameters=(

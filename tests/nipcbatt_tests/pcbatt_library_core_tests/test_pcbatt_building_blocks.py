@@ -12,24 +12,24 @@ from enum import Enum  # noqa: F401 - 'enum.Enum' imported but unused (auto-gene
 
 import nidaqmx
 from nidaqmx import utils  # noqa: F401 - 'nidaqmx.utils' imported but unused (auto-generated noqa)
-from nidaqmx._task_modules.ai_channel_collection import AIChannelCollection
-from nidaqmx._task_modules.ao_channel_collection import (  # noqa: F401 - 'nidaqmx._task_modules.ao_channel_collection.AOChannelCollection' imported but unused (auto-generated noqa)
-    AOChannelCollection,
+from nidaqmx.task import (  # noqa: F401 - unused (auto-generated noqa)
+    ExportSignals,
+    InStream,
+    OutStream,
+    Timing,
 )
-from nidaqmx._task_modules.channels.channel import (  # noqa: F401 - 'nidaqmx._task_modules.channels.channel.Channel' imported but unused (auto-generated noqa)
+from nidaqmx.task.channels import (  # noqa: F401 - 'nidaqmx.task.channels.Channel' imported but unused (auto-generated noqa)
     Channel,
 )
-from nidaqmx._task_modules.ci_channel_collection import CIChannelCollection
-from nidaqmx._task_modules.co_channel_collection import COChannelCollection
-from nidaqmx._task_modules.di_channel_collection import DIChannelCollection
-from nidaqmx._task_modules.do_channel_collection import DOChannelCollection
-from nidaqmx._task_modules.export_signals import (  # noqa: F401 - 'nidaqmx._task_modules.export_signals.ExportSignals' imported but unused (auto-generated noqa)
-    ExportSignals,
+from nidaqmx.task.collections import (
+    AIChannelCollection,
+    AOChannelCollection,  # noqa: F401 - 'nidaqmx.task.collections.AOChannelCollection' imported but unused (auto-generated noqa)
+    CIChannelCollection,
+    COChannelCollection,
+    DIChannelCollection,
+    DOChannelCollection,
 )
-from nidaqmx._task_modules.in_stream import InStream
-from nidaqmx._task_modules.out_stream import OutStream
-from nidaqmx._task_modules.timing import Timing
-from nidaqmx._task_modules.triggers import Triggers
+from nidaqmx.task.triggering import Triggers
 from nidaqmx.constants import ChannelType, Edge, UsageTypeAI
 from nidaqmx.errors import DaqError
 from varname import nameof
@@ -546,6 +546,10 @@ class TestBuildingBlockUsingDAQmx(unittest.TestCase):
     """
 
     def setUp(self):
+        original_instrument_factory = BuildingBlockUsingDAQmx.__dict__["_instrument_factory"]
+        self.addCleanup(
+            setattr, BuildingBlockUsingDAQmx, "_instrument_factory", original_instrument_factory
+        )
         nipcbatt.pcbatt_utilities.reflection_utilities.substitute_method(
             cls=BuildingBlockUsingDAQmx,
             method=instrument_factory,

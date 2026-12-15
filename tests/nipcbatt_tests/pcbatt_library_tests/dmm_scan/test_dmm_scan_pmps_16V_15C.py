@@ -17,6 +17,18 @@ from nipcbatt.pcbatt_library.dmm_scan.dmm_scan_pmps_16V_15C import (
 )
 
 
+def _create_dmm_scan() -> DmmScanPMPS:
+    """Creates a DmmScanPMPS whose garbage-collection cleanup is disabled.
+
+    The base-class __del__ calls _close() with no arguments, but DmmScanPMPS.close() requires
+    scan resources, so that call always raises TypeError. Tests release resources explicitly
+    via close(scan_resources).
+    """
+    dmm_scan = DmmScanPMPS()
+    dmm_scan._close = lambda: None
+    return dmm_scan
+
+
 class TestScanResources(unittest.TestCase):
     """Defines a test fixture that checks `ScanResources` NamedTuple is correctly structured.
 
@@ -182,7 +194,7 @@ class TestDmmScanPMPSInitialization(unittest.TestCase):
 
     def setUp(self):
         """Set up test fixtures."""
-        self.dmm_scan = DmmScanPMPS()
+        self.dmm_scan = _create_dmm_scan()
 
     def tearDown(self):
         """Tear down test fixtures."""
@@ -242,7 +254,7 @@ class TestDmmScanPMPSInitializeMethod(unittest.TestCase):
 
     def setUp(self):
         """Set up test fixtures."""
-        self.dmm_scan = DmmScanPMPS()
+        self.dmm_scan = _create_dmm_scan()
 
     def tearDown(self):
         """Tear down test fixtures."""
@@ -325,7 +337,7 @@ class TestDmmScanPMPSCloseMethod(unittest.TestCase):
 
     def setUp(self):
         """Set up test fixtures."""
-        self.dmm_scan = DmmScanPMPS()
+        self.dmm_scan = _create_dmm_scan()
 
     def tearDown(self):
         """Tear down test fixtures."""

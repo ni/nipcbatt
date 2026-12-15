@@ -10,13 +10,6 @@ from varname import nameof
 import nipcbatt
 from nipcbatt import daq
 
-'''from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-    _InterpreterPowerSupplySourceAndMeasure,
-)
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx_if_not_installed,
-)'''
-
 
 class TestIntegrationPowerSupplySourceAndMeasureMeasurement(unittest.TestCase):
     """Defines a test fixture that checks the integration of
@@ -40,8 +33,7 @@ class TestIntegrationPowerSupplySourceAndMeasureMeasurement(unittest.TestCase):
         logging.debug("python path = %s", sys.executable)
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
-        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx_if_not_installed(_InterpreterPowerSupplySourceAndMeasure)
+        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
 
     @classmethod
     def tearDownClass(cls):
@@ -119,6 +111,7 @@ class TestIntegrationPowerSupplySourceAndMeasureMeasurement(unittest.TestCase):
 
             print(f"results = {results}")
             self.assertIs(None, results)
+            measurement.task.stop()
 
             configuration = daq.PowerSupplySourceAndMeasureConfiguration(
                 terminal_parameters=(
@@ -184,7 +177,7 @@ class TestIntegrationPowerSupplySourceAndMeasureMeasurement(unittest.TestCase):
             print(
                 f"after configuration with MeasurementExecutionType.CONFIGURE_AND_MEASURE and MeasurementAnalysisRequirement.SKIP_ANALYSIS, results = {results}"
             )
-            self.assertIs(None, results)
+            self.assertIsInstance(results, daq.PowerSupplySourceAndMeasureResultData)
 
             configuration = daq.PowerSupplySourceAndMeasureConfiguration(
                 terminal_parameters=(

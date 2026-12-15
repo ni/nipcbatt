@@ -34,7 +34,6 @@ class TestSynchronizationSignalRouting(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx(_MockInterpreter)
 
     @classmethod
     def tearDownClass(cls):

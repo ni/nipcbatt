@@ -12,13 +12,6 @@ from varname import nameof
 import nipcbatt
 from nipcbatt import daq
 
-'''from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_interpreters import (
-    _MockInterpreter,
-)
-from nipcbatt.pcbatt_library_core._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx_if_not_installed,
-)'''
-
 
 class TestIntegrationStaticDigitalStateGeneration(unittest.TestCase):
     """Defines a test fixture to verify the integration of the
@@ -42,8 +35,7 @@ class TestIntegrationStaticDigitalStateGeneration(unittest.TestCase):
         logging.debug("python path = %s", sys.executable)
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
-        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        #_replace_daqmx_if_not_installed(_MockInterpreter)
+        logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
 
     @classmethod
     def tearDownClass(cls):

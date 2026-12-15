@@ -9,12 +9,6 @@ import unittest
 from varname import nameof
 
 import nipcbatt
-from nipcbatt.pcbatt_library_core.daq._mock_daqmx._mock_daqmx_interpreters import (
-    _MockInterpreter,
-)
-from nipcbatt.pcbatt_library_core.daq._mock_daqmx._mock_daqmx_utilities import (
-    _replace_daqmx,
-)
 
 
 class TestStaticDigitalStateGeneration(unittest.TestCase):
@@ -41,7 +35,6 @@ class TestStaticDigitalStateGeneration(unittest.TestCase):
 
         used_nidaqmx_version = importlib.metadata.version("nidaqmx")
         logging.debug("%s = %s", nameof(used_nidaqmx_version), used_nidaqmx_version)
-        _replace_daqmx(_MockInterpreter)
 
     @classmethod
     def tearDownClass(cls):

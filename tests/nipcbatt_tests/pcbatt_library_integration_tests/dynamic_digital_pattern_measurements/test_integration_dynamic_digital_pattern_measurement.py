@@ -73,7 +73,7 @@ class TestIntegrationDynamicDigitalPatternMeasurement(unittest.TestCase):
 
         with daq.DynamicDigitalPatternMeasurement() as meas:
             meas.initialize(
-                channel_expression="TS1_DIO/port0/line0:7",
+                channel_expression="Simulated_TS1_DIO/port0/line0:7",
             )
             timing_parameters = nipcbatt.DynamicDigitalPatternTimingParameters(
                 sample_clock_source="OnboardClock",
@@ -108,7 +108,7 @@ class TestIntegrationDynamicDigitalPatternMeasurement(unittest.TestCase):
 
         with daq.DynamicDigitalPatternMeasurement() as meas:
             meas.initialize(
-                channel_expression="TS1_DIO/port0/line0:1",
+                channel_expression="Simulated_TS1_DIO/port0/line0:1",
             )
             timing_parameters = nipcbatt.DynamicDigitalPatternTimingParameters(
                 sample_clock_source="OnboardClock",
@@ -144,7 +144,7 @@ class TestIntegrationDynamicDigitalPatternMeasurement(unittest.TestCase):
 
         with daq.DynamicDigitalPatternMeasurement() as meas:
             meas.initialize(
-                channel_expression="TS1_DIO/port0/line0:7",
+                channel_expression="Simulated_TS1_DIO/port0/line0:7",
             )
             timing_parameters = nipcbatt.DynamicDigitalPatternTimingParameters(
                 sample_clock_source="OnboardClock",

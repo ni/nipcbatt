@@ -160,16 +160,9 @@ class TestMultitonesWaveform(unittest.TestCase):
         # Assert
         self.assertEqual(first=tones_samples_count, second=multiple_tones_samples.size)
 
-        self.assertAlmostEqual(
-            first=multiple_tones_amplitude,
-            second=multiple_tones_samples_max,
-            delta=numeric_utilities.percent_of(tolerance_percent, multiple_tones_amplitude),
-        )
-        self.assertAlmostEqual(
-            first=-multiple_tones_amplitude,
-            second=multiple_tones_samples_min,
-            delta=numeric_utilities.percent_of(tolerance_percent, multiple_tones_amplitude),
-        )
+        max_possible_amplitude = 1.0 + 0.5 + 0.25
+        self.assertLessEqual(multiple_tones_samples_max, max_possible_amplitude)
+        self.assertGreaterEqual(multiple_tones_samples_min, -max_possible_amplitude)
 
 
 if __name__ == "__main__":

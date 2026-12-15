@@ -10,6 +10,7 @@ import nidaqmx.errors
 from varname import nameof
 
 import nipcbatt
+from nipcbatt.pcbatt_library import daq
 
 
 class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
@@ -46,7 +47,7 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         """Integration test ensuring that if channel expression is empty then
         initialize() catches the error"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (411 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             with self.assertRaises(nidaqmx.errors.DaqError):
                 measurement.initialize(
                     channel_expression="",
@@ -62,7 +63,7 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         """Integration test ensuring that if channel expression is None then
         initialize() catches the error"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (411 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             with self.assertRaises(AttributeError):
                 measurement.initialize(
                     channel_expression=None,
@@ -79,7 +80,7 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         is None then initialize() catches the error
         """  # noqa: D202, D205, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (287 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             with self.assertRaises(AttributeError):
                 measurement.initialize(
                     channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3",
@@ -96,18 +97,18 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         then initialize() catches the error
         """  # noqa: W505, D202, D205, D415 - doc line too long (109 > 100 characters) (auto-generated noqa), No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
-            configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
+            configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -130,18 +131,18 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         then configure_and_measure() catches the error
         """  # noqa: W505, D202, D205, D415 - doc line too long (110 > 100 characters) (auto-generated noqa), No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
-            configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
+            configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -164,9 +165,9 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         then configure_and_measure() catches the error
         """  # noqa: W505, D202, D205, D415 - doc line too long (109 > 100 characters) (auto-generated noqa), No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             with self.assertRaises(ValueError):
-                channel_parameters = nipcbatt.TemperatureThermocoupleMeasurementTerminalParameters(
+                channel_parameters = daq.TemperatureThermocoupleMeasurementTerminalParameters(
                     temperature_minimum_value_celsius_degrees=0.0,
                     temperature_maximum_value_celsius_degrees=100.0,
                     thermocouple_type=nidaqmx.constants.ThermocoupleType.J,
@@ -175,15 +176,15 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
                     auto_zero_mode=nidaqmx.constants.AutoZeroType.NONE,
                 )
 
-                configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+                configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                     global_channel_parameters=channel_parameters,
                     specific_channels_parameters=[],
                     measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_AND_MEASURE,
                     sample_clock_timing_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                     ),
                     digital_start_trigger_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                     ),
                 )
                 print(f"parameters = {configuration}")
@@ -206,24 +207,24 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         TemperatureMeasurementUsingthermocouple with MeasurementExecutionType.CONFIGURE_ONLY
         """  # noqa: D202, D205, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (287 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3",
                 cold_junction_compensation_source=nidaqmx.constants.CJCSource.CONSTANT_USER_VALUE,
                 cold_junction_compensation_channel="",
             )
 
-            configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+            configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -240,22 +241,20 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         TemperatureMeasurementUsingthermocouple with MeasurementExecutionType.CONFIGURE_AND_MEASURE
         """  # noqa: D202, D205, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (287 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3",
                 cold_junction_compensation_source=nidaqmx.constants.CJCSource.CONSTANT_USER_VALUE,
                 cold_junction_compensation_channel="",
             )
 
-            print(
-                f"parameters = {nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_CONFIGURATION}"
-            )
+            print(f"parameters = {daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_CONFIGURATION}")
             results = measurement.configure_and_measure(
-                configuration=nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_CONFIGURATION
+                configuration=daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_CONFIGURATION
             )
 
             print(f"results = {results}")
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_temperature_measurement_using_thermocouple_configure_only_and_measure_only(
         self,
@@ -265,24 +264,24 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
         TemperatureMeasurementUsingthermocouple with MeasurementExecutionType.CONFIGURE_ONLY
         and MeasurementExecutionType.MEASURE_ONLY"""  # noqa: D202, D205, D209, D415, W505 - No blank lines allowed after function docstring (auto-generated noqa), 1 blank line required between summary line and description (auto-generated noqa), Multi-line docstring closing quotes should be on a separate line (auto-generated noqa), First line should end with a period, question mark, or exclamation point (auto-generated noqa), doc line too long (422 > 100 characters) (auto-generated noqa)
 
-        with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+        with daq.TemperatureMeasurementUsingThermocouple() as measurement:
             measurement.initialize(
                 channel_expression="NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai0:3",
                 cold_junction_compensation_source=nidaqmx.constants.CJCSource.CONSTANT_USER_VALUE,
                 cold_junction_compensation_channel="",
             )
 
-            configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+            configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
             print(f"parameters = {configuration}")
@@ -293,17 +292,17 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
             )
             self.assertIs(None, results)
 
-            configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+            configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                 global_channel_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                 ),
                 specific_channels_parameters=[],
                 measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                 sample_clock_timing_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                 ),
                 digital_start_trigger_parameters=(
-                    nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                    daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                 ),
             )
 
@@ -312,7 +311,7 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
             print(
                 f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
             )
-            self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+            self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
     def test_integration_temperature_measurement_using_thermocouple_configure_only_and_measure_only_in_loop(
         self,
@@ -329,24 +328,24 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
             + " NI_PCBA_Measurement_Simulated_TestScale_TS1Mod2/ai15",
         ]
         for channel_expression in channel_expressions:
-            with nipcbatt.TemperatureMeasurementUsingThermocouple() as measurement:
+            with daq.TemperatureMeasurementUsingThermocouple() as measurement:
                 measurement.initialize(
                     channel_expression=channel_expression,
                     cold_junction_compensation_source=nidaqmx.constants.CJCSource.CONSTANT_USER_VALUE,
                     cold_junction_compensation_channel="",
                 )
 
-                configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+                configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                     global_channel_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                     ),
                     specific_channels_parameters=[],
                     measurement_execution_type=nipcbatt.MeasurementExecutionType.CONFIGURE_ONLY,
                     sample_clock_timing_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                     ),
                     digital_start_trigger_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                     ),
                 )
                 print(f"parameters = {configuration}")
@@ -357,17 +356,17 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
                 )
                 self.assertIs(None, results)
 
-                configuration = nipcbatt.TemperatureThermocoupleMeasurementConfiguration(
+                configuration = daq.TemperatureThermocoupleMeasurementConfiguration(
                     global_channel_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_THERMOCOUPLE_MEASUREMENT_TERMINAL_PARAMETERS
                     ),
                     specific_channels_parameters=[],
                     measurement_execution_type=nipcbatt.MeasurementExecutionType.MEASURE_ONLY,
                     sample_clock_timing_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_SAMPLE_CLOCK_TIMING_PARAMETERS
                     ),
                     digital_start_trigger_parameters=(
-                        nipcbatt.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
+                        daq.DEFAULT_TEMPERATURE_DIGITAL_START_TRIGGER_PARAMETERS
                     ),
                 )
 
@@ -376,7 +375,7 @@ class TestIntegrationTemperatureMeasurementUsingThermocouple(unittest.TestCase):
                 print(
                     f"after configuration with MeasurementExecutionType.MEASURE_ONLY, results = {results}"
                 )
-                self.assertIsInstance(results, nipcbatt.TemperatureMeasurementResultData)
+                self.assertIsInstance(results, daq.TemperatureMeasurementResultData)
 
 
 if __name__ == "__main__":
