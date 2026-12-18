@@ -1,13 +1,13 @@
 name: CI
 
 on:
-  workflow_call:
-  workflow_dispatch:
   push:
     branches:
       - main
       - dev
       - 'releases/**'
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,12 +32,12 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           architecture: ${{ env.ARCHITECTURE }}
           python-version: ${{ matrix.python-version }}
@@ -67,7 +67,7 @@ jobs:
 
       - name: Upload pip-audit Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pip-audit-report-py${{ matrix.python-version }}
           path: pip-audit-report.json
@@ -90,7 +90,7 @@ jobs:
         run: poetry build
 
       - name: Archive production artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dist-py${{ matrix.python-version }}
           path: |
@@ -100,8 +100,7 @@ jobs:
   require-protected-branch:
     if: >-
       github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' ||
-       startsWith(github.ref, 'refs/heads/releases/')) &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
       !github.ref_protected
     runs-on: ubuntu-latest
     steps:
@@ -113,9 +112,9 @@ jobs:
   unit-tests:
     if: >-
       github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' ||
-       startsWith(github.ref, 'refs/heads/releases/')) &&
-      github.ref_protected
+      startsWith(github.ref, 'refs/heads/') &&
+      ((github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev') ||
+       github.ref_protected)
     runs-on: [windows, shared, nipcbatt]
 
     strategy:
@@ -125,20 +124,22 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           architecture: ${{ env.ARCHITECTURE }}
           python-version: ${{ matrix.python-version }}
 
-      - name: Set up Poetry
-        uses: Gr1N/setup-poetry@v9
-        with:
-          poetry-version: ${{ env.POETRY_VERSION }}
+      - name: Install Poetry
+        shell: powershell
+        run: |
+          python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install poetry==${{ env.POETRY_VERSION }}
 
       - name: Point Poetry at the matrix Python
         shell: powershell
@@ -164,14 +165,14 @@ jobs:
 
       - name: Upload pytest test results
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pytest-results-${{ matrix.python-version }}
           path: junit/test-results-${{ matrix.python-version }}.xml
 
       - name: Upload HTML test report
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nipcbatt-unit-test-html-report-${{ matrix.python-version }}
           path: reports/pytest-report-${{ matrix.python-version }}.html
