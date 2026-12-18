@@ -22,7 +22,12 @@ DEFAULT_FILEPATH = r"C:\Windows\Temp\short_check_results.txt"
 def setup(resource_name=DEFAULT_RESOURCE_NAME):
     """Initialize the PPS used for the short check."""
     instrument = dcpower.DCVoltageSourceAndMeasure()
-    instrument.initialize(resource_name=resource_name)
+    try:
+        instrument.initialize(resource_name=resource_name)
+    except Exception:
+        if instrument.is_session_initialized:
+            instrument.session.close()
+        raise
     return instrument
 
 ####################################################################################################
@@ -72,7 +77,7 @@ def main(instrument, write_to_file=True, filepath=DEFAULT_FILEPATH):
     elif current_amps <= 0.03:
         classification = "Suspect"
     else:
-        classification = "BAD"
+        classification = "Bad"
 
     return {"current_a": current_amps, "classification": classification}
 ####################################################################################################
