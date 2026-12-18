@@ -80,10 +80,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = "src"
-# Skipping the tests as they require NI DAQmx
-norecursedirs = [
-    "tests/nipcbatt_tests/*"
-]
+norecursedirs = []
 
 [tool.distutils.bdist_wheel]
 plat-name = "win_amd64"

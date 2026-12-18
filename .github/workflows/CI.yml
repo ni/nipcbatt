@@ -159,7 +159,6 @@ jobs:
       - name: Run nipcbatt unit tests
         run: >-
           poetry run pytest tests/nipcbatt_tests --verbose --doctest-modules
-          -o "norecursedirs=__pycache__ .*"
           --junitxml=junit/test-results-${{ matrix.python-version }}.xml
           --html=reports/pytest-report-${{ matrix.python-version }}.html --self-contained-html
 
