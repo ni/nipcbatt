@@ -22,7 +22,12 @@ DEFAULT_FILEPATH = r"C:\Windows\Temp\leakage_check_results.txt"
 def setup(resource_name=DEFAULT_RESOURCE_NAME):
 	"""Initialize the SMU used for the leakage check."""
 	instrument = dcpower.DCVoltageSourceAndMeasure()
-	instrument.initialize(resource_name=resource_name)
+	try:
+        instrument.initialize(resource_name=resource_name)
+    except Exception:
+        if instrument.is_session_initialized:
+            instrument.session.close()
+        raise
 	return instrument
 
 ####################################################################################################
