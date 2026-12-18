@@ -7,11 +7,12 @@ from nipcbatt.pcbatt_automation.pre_power_up_tests.short_detection_test import s
 
 ############# SETUP ###################
 # Import the simulated hardware to NI Max for running the example
-"""In NI MAX, select File -> Import, and use the textbox under 'Import
-   from File' to import the configuration file 'Hardware Config.ini' 
-   to ensure the proper naming of global channels which will be
-   used with this sequence and its dependencies"""
-
+# Configure NI-DCPower resources before running this sequence.
+"""Connect NI-DCPower instruments with resource names 'PPS1' and 'SMU1',
+    each exposing channel 0, or update the resource_name arguments below.
+    'Hardware Config.ini' contains DAQmx configuration only and does not
+    define the NI-DCPower resources required by this sequence."""
+    
 ############# MAIN ####################
 short_check_result = short_check_test(resource_name="PPS1/0")
 print(
