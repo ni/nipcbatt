@@ -17,6 +17,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-source-branch:
+    name: Check source branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require dev as the source for main
+        if: >-
+          github.event_name == 'pull_request' && github.base_ref == 'main' &&
+          (github.event.pull_request.head.ref != 'dev' ||
+           github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          echo "::error::Pull requests to main must come from this repository's dev branch."
+          exit 1
+
   run_ci:
     name: Run CI
+    needs: check-source-branch
     uses: ./.github/workflows/CI.yml

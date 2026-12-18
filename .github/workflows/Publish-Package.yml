@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  security-events: read
 
 env:
       PYTHON_VERSION: '3.12'
