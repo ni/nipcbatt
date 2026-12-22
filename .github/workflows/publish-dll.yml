@@ -1,0 +1,109 @@
+name: Publish Package to TestPyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_path:
+        description: 'Artifactory path of the zip file (repo/path/file.zip)'
+        required: true
+        default: 'rnd-nibuild-ci/nipc/nipcbatt/1.0.0/1.0.0f1/export.zip'
+      package_version:
+        description: 'Version to publish (must be a new version)'
+        required: true
+
+env:
+  PACKAGE_DIR: nipcbatt_analysis
+  PYTHON_VERSION: '3.10'
+  POETRY_VERSION: 1.8.4
+  ARCHITECTURE: 'x64'
+
+jobs:
+  publish-testpypi:
+    runs-on: [windows-latest]
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          architecture: ${{ env.ARCHITECTURE }}
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: Gr1N/setup-poetry@v9
+        with:
+          poetry-version: ${{ env.POETRY_VERSION }}
+
+      - uses: jfrog/setup-jfrog-cli@v4
+        env:
+          JF_URL: https://niartifacts.jfrog.io/
+          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
+
+      - name: Download zip from Artifactory and extract it
+        env:
+          ARTIFACT_PATH: ${{ inputs.artifact_path }}
+        run: |
+          jf rt dl "$env:ARTIFACT_PATH" "download/" --flat=true --fail-no-op=true
+          $zip = Join-Path download (Split-Path $env:ARTIFACT_PATH -Leaf)
+          Expand-Archive -LiteralPath $zip -DestinationPath extracted
+
+      - name: Stage DLLs into the package folder
+        run: |
+          $source = "extracted/nipcbatt-binaries/nipcbatt-dlls/win_amd64"
+          $dest = "stage/$env:PACKAGE_DIR/win_amd64"
+          if (-not (Test-Path $source)) { throw "Expected folder not found in zip: $source" }
+          New-Item $dest -ItemType Directory -Force | Out-Null
+          Copy-Item "$source/NI.*.dll" -Destination $dest -Force
+
+          $expected = @(
+            "NI.PCBATT.InteropApi.dll",
+            "NI.PCBATT.Analysis.LabVIEW.dll",
+            "NI.LabVIEW.BasicDcRms.dll",
+            "NI.LabVIEW.AmplitudeAndLevels.dll",
+            "NI.LabVIEW.PulseMeasurements.dll",
+            "NI.LabVIEW.FFTSpectrumAmplitudePhase.dll",
+            "NI.LabVIEW.ExtractMultipleToneInformation.dll"
+          )
+          $missing = $expected | Where-Object { -not (Test-Path (Join-Path $dest $_)) }
+          if ($missing) { throw "Missing DLLs in zip: $($missing -join ', ')" }
+          Get-ChildItem $dest | Format-Table Name, Length
+
+      - name: Generate package metadata
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          New-Item "stage/$env:PACKAGE_DIR/__init__.py" -ItemType File -Force | Out-Null
+          Copy-Item "extracted/nipcbatt-binaries/nipcbatt-dlls/win_amd64/README.md" -Destination stage/README.md -Force
+          @"
+          [tool.poetry]
+          name = "nipcbatt-analysis"
+          version = "$env:PACKAGE_VERSION"
+          description = "Python PCB Assembly Test Toolkit Analysis DLLs"
+          readme = "README.md"
+          authors = ["NI <opensource@ni.com>"]
+          packages = [{ include = "$env:PACKAGE_DIR" }]
+          include = [{ path = "$env:PACKAGE_DIR/win_amd64/*.dll", format = ["sdist", "wheel"] }]
+          license = "MIT"
+
+          [tool.poetry.dependencies]
+          python = ">=3.10,<3.13"
+
+          [build-system]
+          requires = ["poetry-core>=1.0.0"]
+          build-backend = "poetry.core.masonry.api"
+          "@ | Set-Content stage/pyproject.toml
+
+      - name: Build platform wheel (py3-none-win_amd64)
+        working-directory: stage
+        run: |
+          python -m pip install wheel
+          poetry build -f wheel
+          python -m wheel tags --python-tag py3 --abi-tag none --platform-tag win_amd64 --remove (Get-ChildItem dist\*.whl).FullName
+          Get-ChildItem dist | Format-Table Name, Length
+          if (-not (Get-ChildItem dist\*-py3-none-win_amd64.whl)) { throw "Expected py3-none-win_amd64 wheel not found" }
+
+      - name: Publish to TestPyPI
+        working-directory: stage
+        env:
+          POETRY_PYPI_TOKEN_TESTPYPI: ${{ secrets.TEST_PYPI_TOKEN }}
+        run: |
+          poetry config repositories.testpypi https://test.pypi.org/legacy/
+          poetry publish -r testpypi
